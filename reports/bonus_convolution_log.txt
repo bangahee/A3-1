@@ -1,0 +1,19 @@
+이미지: data/images/05.png, 커널 5x5
+
+[크롭 120x120] 이중 for문 vs 벡터화
+  loop            15.44 ms   OpenCV와 차이 최대 1, 평균 0.002
+  vectorized       0.20 ms   OpenCV와 차이 최대 1, 평균 0.002
+  strided          0.24 ms   OpenCV와 차이 최대 1, 평균 0.002
+  separable        0.10 ms   OpenCV와 차이 최대 1, 평균 0.002
+  opencv           0.01 ms
+  -> 벡터화가 이중 for문보다 77배 빠름
+
+[전체 354x500] 벡터화 버전 vs OpenCV
+  vectorized       1.80 ms   OpenCV와 차이 최대 1, 평균 0.002
+  strided          2.72 ms   OpenCV와 차이 최대 1, 평균 0.002
+  separable        0.84 ms   OpenCV와 차이 최대 1, 평균 0.002
+  opencv           0.03 ms
+  (이중 for문으로 전체를 처리하면 약 0.2 s 예상: 크롭 시간 x 픽셀 수 비율)
+
+[float64 입력 비교] OpenCV의 uint8 고정소수점 근사를 제외한 순수 수식 비교
+  최대 차이 0.00e+00  (0이면 OpenCV와 같은 연산)
