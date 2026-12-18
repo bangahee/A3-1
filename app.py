@@ -160,7 +160,11 @@ def main():
     args = parser.parse_args()
 
     path = args.image or input("이미지 경로를 입력하세요: ").strip().strip("'\"")
-    image = imread(path)
+    try:
+        image = imread(path)
+    except (FileNotFoundError, ValueError) as e:
+        # 잘못된 경로는 traceback 대신 원인과 사용법을 안내하고 종료합니다.
+        raise SystemExit(f"오류: {e}\n사용법: python app.py <이미지 경로>  (예: python app.py data/images/01.png)")
     params = Params(blur=args.blur, canny_low=args.low, canny_high=args.high, close=args.close,
                     block_size=args.block, C=args.C)
     name = os.path.splitext(os.path.basename(path))[0]

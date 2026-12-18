@@ -40,7 +40,11 @@ def main():
     if not paths:
         raise SystemExit("저장할 이미지를 찾지 못했습니다.")
     os.makedirs(os.path.dirname(args.output) or ".", exist_ok=True)
-    save_pdf([imread(p) for p in paths], args.output)
+    try:
+        images = [imread(p) for p in paths]
+    except (FileNotFoundError, ValueError) as e:
+        raise SystemExit(f"오류: {e}")
+    save_pdf(images, args.output)
     print(f"{len(paths)}쪽 PDF 저장: {args.output}")
 
 
