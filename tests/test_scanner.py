@@ -8,9 +8,9 @@ import unittest
 import cv2
 import numpy as np
 
-from scanner import Params, four_point_transform, order_points, scan, target_size
+from scanner import Params, four_point_transform, imread, order_points, scan, target_size
 from scanner.convolution import gaussian_blur, gaussian_kernel
-from scanner.evaluation import judge, verdict
+from scanner.evaluation import corner_error, judge, verdict
 from scanner.geometry import order_points_sum_diff
 
 EXPECTED = np.array([[10, 20], [110, 25], [105, 220], [5, 210]], dtype=np.float32)
@@ -101,6 +101,25 @@ class TestJudge(unittest.TestCase):
         ok, err, _ = judge(EXPECTED, [], (300, 200))
         self.assertFalse(ok)
         self.assertEqual(err, float("inf"))
+
+    def test_corner_error_ignores_start_corner_on_diamond(self):
+        # 45도 마름모: 꼭짓점 하나가 1px 움직였을 뿐인데 TL이 바뀌는 경우.
+        # 시작점을 고정해 비교하면 141px로 부풀려지지만, 실제 차이는 1px입니다.
+        gt = np.array([[100, 1], [200, 100], [100, 200], [0, 100]], np.float32)
+        quad = np.array([[100, 0], [200, 100], [100, 200], [0, 101]], np.float32)
+        self.assertAlmostEqual(corner_error(quad, [gt]), 1.0, places=3)
+
+
+class TestImread(unittest.TestCase):
+    def test_missing_path_raises_clear_error(self):
+        with self.assertRaises(FileNotFoundError):
+            imread("data/images/없는파일.png")
+        with self.assertRaises(FileNotFoundError):
+            imread("")
+
+    def test_non_image_file_raises_value_error(self):
+        with self.assertRaises(ValueError):
+            imread(__file__)
 
 
 if __name__ == "__main__":

@@ -40,11 +40,21 @@ def load_conditions(path=os.path.join(DATA_DIR, "conditions.csv")):
 
 
 def corner_error(quad, gt_quads):
-    """정답 후보들 중 가장 가까운 것과의 '최대 꼭짓점 거리'(px)를 반환합니다. 비교 불가면 inf."""
+    """정답 후보들 중 가장 가까운 것과의 '최대 꼭짓점 거리'(px)를 반환합니다. 비교 불가면 inf.
+
+    order_points 는 두 사각형을 모두 시계 방향으로 정렬하지만, 45도 근처로 기울어진
+    사각형은 "x+y 최소" 꼭짓점(TL)이 1px 차이로도 바뀔 수 있습니다. 그러면 같은 사각형이
+    한 칸 밀린 순서로 비교되어 오차가 수십 px로 부풀려지므로, 시계 방향 순서는 유지한 채
+    네 가지 시작점(순환 이동)을 모두 비교해 가장 작은 값을 씁니다.
+    """
     if quad is None or not gt_quads:
         return float("inf")
     q = order_points(quad)
-    return min(float(np.sqrt(((q - order_points(g)) ** 2).sum(axis=1)).max()) for g in gt_quads)
+    errors = []
+    for g in gt_quads:
+        g = order_points(g)
+        errors += [float(np.sqrt(((q - np.roll(g, k, axis=0)) ** 2).sum(axis=1)).max()) for k in range(4)]
+    return min(errors)
 
 
 def judge(quad, gt_quads, image_shape, tol=TOLERANCE):

@@ -14,6 +14,8 @@ GUI 코드와 분리되어 있어 app.py, webcam.py, evaluate.py 가 모두 이 
 
 from dataclasses import asdict, dataclass
 
+import os
+
 import cv2
 import numpy as np
 
@@ -161,11 +163,17 @@ def draw_detection(image, result, color=(0, 0, 255), thickness=None):
 
 
 def imread(path):
-    """한글 경로도 읽을 수 있도록 np.fromfile + imdecode 로 이미지를 읽습니다."""
+    """한글 경로도 읽을 수 있도록 np.fromfile + imdecode 로 이미지를 읽습니다.
+
+    파일이 없거나(빈 경로·폴더 포함) 이미지로 해석할 수 없으면 원인을 담은
+    FileNotFoundError / ValueError 를 일으킵니다. 호출하는 쪽에서 잡아 안내합니다.
+    """
+    if not path or not os.path.isfile(path):
+        raise FileNotFoundError(f"파일이 없습니다: {path!r}")
     data = np.fromfile(path, dtype=np.uint8)
-    image = cv2.imdecode(data, cv2.IMREAD_COLOR)
+    image = cv2.imdecode(data, cv2.IMREAD_COLOR) if data.size else None
     if image is None:
-        raise FileNotFoundError(f"이미지를 읽을 수 없습니다: {path}")
+        raise ValueError(f"이미지 파일로 읽을 수 없습니다 (지원 형식: jpg, png 등): {path}")
     return image
 
 
