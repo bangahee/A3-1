@@ -59,7 +59,13 @@ def resize_for_detection(image, height=DETECT_HEIGHT):
 
 
 def preprocess(image, blur):
-    """컬러 → Grayscale → 가우시안 블러."""
+    """컬러 → Grayscale → 가우시안 블러.
+
+    image 는 (H, W, 3) uint8 배열이고 채널 순서는 B, G, R 입니다 (image[:, :, 0] 이 파랑).
+    Grayscale 은 채널 축을 가중합으로 없애 (H, W) 2차원 배열을 만듭니다:
+        gray = 0.114 * B + 0.587 * G + 0.299 * R
+    이미 (H, W) 인 흑백 이미지(image.ndim == 2)는 그대로 씁니다.
+    """
     gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY) if image.ndim == 3 else image
     k = odd(blur)
     return cv2.GaussianBlur(gray, (k, k), 0) if k > 1 else gray

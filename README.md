@@ -142,6 +142,24 @@ A3-1/
 * **geometry**는 OpenCV의 `getPerspectiveTransform`/`warpPerspective`만 사용하고, 좌표 정렬은 NumPy로 직접 구현했습니다.
 * **evaluation**은 파이프라인과 독립적으로 "꼭짓점 4개 vs 정답 4개"만 비교합니다.
 
+## 이미지는 NumPy 배열 (H, W, C)
+
+OpenCV가 읽은 이미지는 `(높이, 너비, 채널)` 모양의 `uint8` 3차원 배열이고, 채널 순서는 **B, G, R**입니다. 좌표는 (x, y)로 말하지만 배열 접근은 `image[y, x]`(행 = y, 열 = x)입니다. 아래 값은 `data/images/14.png`(명함)로 직접 실행한 결과입니다.
+
+| 조작 | 코드 | 결과 | 이 프로젝트에서 쓰는 곳 |
+|---|---|---|---|
+| 모양·자료형 | `image.shape`, `image.dtype` | `(941, 1672, 3)`, `uint8` | `resize_for_detection`: `ratio = image.shape[0] / 500` |
+| 픽셀 하나 (B, G, R) | `image[470, 860]` | `[99, 62, 51]` | |
+| 채널 하나 (인덱싱) | `image[:, :, 0]` (B), `[:, :, 1]` (G), `[:, :, 2]` (R) | 각각 `(941, 1672)` 2차원, 평균 86.4 / 90.5 / 99.5 | |
+| BGR → RGB (채널 뒤집기) | `image[:, :, ::-1]` | `[51, 62, 99]`, 복사 없는 뷰 | `export_pdf.py`는 같은 일을 `cvtColor(BGR2RGB)`로 함 |
+| Grayscale = 채널 가중합 | `image @ [0.114, 0.587, 0.299]` | `(941, 1672)`, `cvtColor` 결과와 최대 차이 1 (반올림) | `preprocess`: `image.ndim == 3`이면 `cvtColor(BGR2GRAY)` |
+| 영역 자르기 (슬라이싱) | `image[181:874, 207:1399]` | `(693, 1192, 3)`, 복사 없는 뷰 | `convolution.py`: `padded[i:i + h, j:j + w]` |
+| 전체 연산 (브로드캐스팅) | `(image * 0.5).astype(np.uint8)` | 평균 밝기 92.2 → 45.8 | `eda.py` 어둡게 만들기 실험, `scan`: `quad_small * ratio` |
+| 조건으로 세기 | `(gray > 200).mean()` | 0.014 (밝은 픽셀 1.4%) | `eda.py`: 어두운 픽셀(<80) 비율 |
+| 히스토그램 | `np.bincount(gray.ravel(), minlength=256)` | 길이 256 배열 | `eda.py`의 히스토그램 |
+
+채널 인덱싱과 Grayscale 가중합이 OpenCV 결과와 같은지는 `tests/test_scanner.py`의 `TestImageArray`가 확인합니다.
+
 ## 파이프라인 동작 원리
 
 | 단계 | 함수 | 하는 일 | 원리 |
