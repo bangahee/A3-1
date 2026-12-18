@@ -27,7 +27,7 @@ from scanner.evaluation import judge, load_conditions, load_ground_truth, verdic
 from scanner.pipeline import detect_edges, find_document, preprocess, resize_for_detection
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-CASES = ["07", "10", "12", "16", "04", "08"]
+CASES = ["07", "10", "12", "16", "04", "08", "11", "17"]
 
 ATTEMPTS = [
     ("기본값", {}),
