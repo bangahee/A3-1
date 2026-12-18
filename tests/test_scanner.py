@@ -110,6 +110,26 @@ class TestJudge(unittest.TestCase):
         self.assertAlmostEqual(corner_error(quad, [gt]), 1.0, places=3)
 
 
+class TestImageArray(unittest.TestCase):
+    def setUp(self):
+        # 2x2 컬러 이미지: 채널 순서는 B, G, R
+        self.img = np.array([[[255, 0, 0], [0, 255, 0]],
+                             [[0, 0, 255], [10, 120, 230]]], dtype=np.uint8)
+
+    def test_shape_and_channel_indexing(self):
+        self.assertEqual(self.img.shape, (2, 2, 3))           # (H, W, C)
+        np.testing.assert_array_equal(self.img[:, :, 0], [[255, 0], [0, 10]])   # B 채널만
+        np.testing.assert_array_equal(self.img[1, 1], [10, 120, 230])           # image[y, x]
+        np.testing.assert_array_equal(self.img[:, :, ::-1][1, 1], [230, 120, 10])  # BGR -> RGB
+
+    def test_grayscale_is_weighted_channel_sum(self):
+        # Grayscale = 채널 축의 가중합 -> (H, W). OpenCV 결과와 반올림 차이(최대 1)만 있어야 함
+        manual = np.rint(self.img.astype(np.float64) @ np.array([0.114, 0.587, 0.299]))
+        gray = cv2.cvtColor(self.img, cv2.COLOR_BGR2GRAY)
+        self.assertEqual(gray.shape, (2, 2))
+        self.assertLessEqual(np.abs(gray.astype(int) - manual.astype(int)).max(), 1)
+
+
 class TestImread(unittest.TestCase):
     def test_missing_path_raises_clear_error(self):
         with self.assertRaises(FileNotFoundError):
