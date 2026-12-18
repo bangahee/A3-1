@@ -18,9 +18,9 @@
 | 문서 검출·변환 (`scanner/`) | 4꼭짓점 검출 → 반듯한 직사각형 → 적응형 이진화 | ✅ 성공 시 꼭짓점 오차 대각선의 **0.2~2.4%** |
 | 웹캠 보드 (`webcam.py`, 선택) | 실시간 윤곽선, `s` 저장, `q` 종료 | ✅ |
 | 정량 평가 (`evaluate.py`) | 20장 조건별 성공률 표 | ✅ 전체 **8/20 (40%)**: 단순 80%, 그림자 0%, 45도 이상 20%, 복잡한 배경 60% |
-| 실패 원인 분석 (`analyze_failures.py`) | 3건 이상 | ✅ 6건 상세 분석 + 12건 원인 분류 |
+| 실패 원인 분석 (`analyze_failures.py`) | 3건 이상 | ✅ 8건 상세 분석 + 12건 원인 분류 |
 | 파라미터 딜레마 (`param_sweep.py`) | 데이터로 답하기 | ✅ 5,760개 조합: 전역 최적 **8장** vs 이미지별 최적 **10장** |
-| 보너스 1: 컨볼루션 직접 구현 | 이중 for문 vs 벡터화 속도 비교 | ✅ 벡터화가 **약 78배** 빠름, float64 기준 OpenCV와 차이 **0** |
+| 보너스 1: 컨볼루션 직접 구현 | 이중 for문 vs 벡터화 속도 비교 | ✅ 벡터화가 **약 77배** 빠름, float64 기준 OpenCV와 차이 **0** |
 | 보너스 2: 종횡비 자동 보정 | 원본 좌표 간 거리로 결정 | ✅ `scanner/geometry.py` `target_size` |
 | 보너스 3: PDF 내보내기 | 처리된 이미지를 PDF로 | ✅ `export_pdf.py`, 앱에서 `p` 키 |
 
@@ -72,7 +72,7 @@ python bonus_convolution.py
 python export_pdf.py "output/scanned_*.png"
 ```
 
-노트북 CPU 기준 실행 시간은 평가와 EDA가 각각 약 5초, 파라미터 탐색이 약 45초, 실패 분석이 약 25초입니다.
+노트북 CPU(Apple Silicon) 기준 실행 시간은 평가 약 2초, EDA 약 2초, 파라미터 탐색 약 42초, 실패 분석 약 30초, 보너스 1 약 1초입니다.
 
 ### 실행 결과물 (생성되는 파일)
 
@@ -131,11 +131,11 @@ A3-1/
 ### 모듈 간 의존 관계
 
 ```
-   scanner.geometry ← scanner.pipeline ← app.py ← evaluate.py ← analyze_failures.py
-          ↑                 ↑               ↑
-   scanner.evaluation       ├── webcam.py   └── (s/p 키) export_pdf.py
+   scanner.geometry ← scanner.pipeline ← app.py ← evaluate.py
+          ↑                 ↑               └── (p 키) export_pdf.py
+   scanner.evaluation       ├── webcam.py
                             ├── eda.py
-                            └── param_sweep.py
+                            └── param_sweep.py ← analyze_failures.py
 ```
 
 * **pipeline**은 GUI를 전혀 모릅니다. 이미지와 `Params`를 받아 단계별 결과 dict를 돌려줄 뿐이므로, 앱·웹캠·평가 스크립트가 같은 코드를 재사용합니다.
